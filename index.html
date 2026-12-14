@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 오목</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16302f;--bg2:#1e3d3b;--ink:#f1ece1;--mute:#a9bdb8;--acc:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;max-width:1120px;margin:auto;padding:16px max(16px,3vw) 8px}
+h1{font:400 40px/1.05 "Black Han Sans",sans-serif;margin:0}
+#turn{display:flex;align-items:center;gap:10px;font-size:18px;background:var(--bg2);padding:8px 16px 8px 10px;border-radius:999px}
+#turn.mine{background:var(--acc);color:#fff}
+.dot{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.d0{background:#3a5a57;box-shadow:none}
+.d1{background:radial-gradient(circle at 35% 30%,#666,#0d0d0d 70%)}
+.d2{background:radial-gradient(circle at 35% 30%,#fff,#cfcac0 75%)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;max-width:1120px;margin:auto;padding:8px max(16px,3vw) 24px;align-items:start}
+@media(max-width:780px){main{grid-template-columns:minmax(0,1fr)}}
+.wrap{position:relative;width:min(100%,calc(100vh - 110px));min-width:min(100%,320px);margin-inline:auto}
+#bd{display:block;width:100%;height:auto;touch-action:manipulation;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45))}
+#bd.go{cursor:pointer}
+.ban{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:rgba(15,30,29,.95);padding:12px 14px 12px 20px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.4);width:max-content;max-width:92%}
+.ban.on{display:flex}
+.ban b{font:400 24px/1.1 "Black Han Sans",sans-serif}
+aside{display:grid;gap:14px}
+.card{background:var(--bg2);border-radius:14px;padding:16px;display:grid;gap:10px}
+.card h2{margin:0;font-size:17px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#122827;border:1px solid #3f625e;border-radius:10px;padding:10px 12px;min-height:46px}
+input[type=text]:focus{outline:none;border-color:var(--acc)}
+#codeIn{text-transform:uppercase;letter-spacing:.2em;font-size:20px;text-align:center}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#codeBox{font:400 48px/1 "Black Han Sans",sans-serif;letter-spacing:.12em;text-align:center;padding:8px 0;user-select:all}
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--bg2);border-radius:14px;padding:12px 16px;border:2px solid transparent}
+.pl.now{border-color:var(--acc)}
+.pl b{display:block;font-weight:400;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl small{display:block;color:var(--mute);font-size:13px}
+.w{font:400 40px/1 "Black Han Sans",sans-serif;text-align:right}
+.w span{font:13px "Gowun Dodum",sans-serif;color:var(--mute);margin-left:2px}
+button{font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:0;padding:8px 14px;cursor:pointer;background:#2c5250;color:var(--ink)}
+button:hover{background:#376461}
+button.pri{background:var(--acc);color:#fff;font-weight:700}
+button.pri:hover{background:#ff6f55}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd2c8;outline-offset:2px}
+#msg{color:#ffc2b5;font-size:14px;min-height:1.5em;margin:0}
+#net{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>온라인 오목</h1>
+  <div id="turn"><span class="dot d0" id="tdot"></span><span id="ttxt">연결 전</span></div>
+</header>
+<main>
+  <div class="wrap">
+    <svg id="bd" aria-label="오목판" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gwood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6b96f"/><stop offset="1" stop-color="#c88e45"/></linearGradient>
+        <radialGradient id="gb" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".55" stop-color="#1a1a1a"/><stop offset="1" stop-color="#050505"/></radialGradient>
+        <radialGradient id="gw" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#ece8df"/><stop offset="1" stop-color="#bdb7aa"/></radialGradient>
+      </defs>
+      <g id="grid"></g><g id="stones"></g><circle id="ghost" r="17" opacity="0" pointer-events="none"/>
+    </svg>
+    <div class="ban" id="ban"><b id="btxt"></b><button class="pri" id="next">다음 판</button></div>
+    <div class="ban" id="ask"><b>상대가 무르기를 원해요</b><button class="pri" id="yes">허락</button><button id="no">거절</button></div>
+  </div>
+  <aside>
+    <div class="card" id="lobby">
+      <h2>내 이름</h2>
+      <input type="text" id="myName" maxlength="12" placeholder="이름">
+      <h2>방 만들기</h2>
+      <p>방을 만들면 코드가 나와요. 친구에게 코드를 알려주세요.</p>
+      <button class="pri" id="host">방 만들기</button>
+      <h2>방 들어가기</h2>
+      <div class="row"><input type="text" id="codeIn" maxlength="5" placeholder="코드" autocomplete="off"><button id="join">들어가기</button></div>
+    </div>
+    <div class="card" id="wait" hidden>
+      <h2>방 코드</h2>
+      <div id="codeBox"></div>
+      <button id="copy">코드 복사</button>
+      <p>친구가 이 코드를 입력하면 바로 시작돼요. 이 창은 닫지 마세요.</p>
+    </div>
+    <div id="players" hidden>
+      <div class="pl" id="c0"><span class="dot" id="s0"></span><div><b id="n0"></b><small id="k0"></small></div><div class="w" id="w0"></div></div>
+      <div class="pl" id="c1" style="margin-top:14px"><span class="dot" id="s1"></span><div><b id="n1"></b><small id="k1"></small></div><div class="w" id="w1"></div></div>
+      <div class="row" style="margin-top:14px"><button id="undo">무르기 요청</button></div>
+    </div>
+    <p id="msg"></p>
+    <p id="net">흑이 먼저 둡니다. 다섯 개를 먼저 이으면 승리, 판마다 흑백이 바뀌어요.</p>
+  </aside>
+</main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const N=15,C=40,M=34,S=M*2+C*(N-1),R=17.5,PRE='omok-kr-';
+const $=id=>document.getElementById(id);
+const svg=$('bd'),P=k=>M+k*C;
+let st=fresh(),me=0,peer=null,conn=null;
+
+function fresh(p){return{b:Array(N*N).fill(0),mv:[],names:p?p.names:['',''],wins:p?p.wins:[0,0],bi:p?p.bi:0,over:null}}
+const turnColor=()=>st.mv.length%2?2:1;
+const who=c=>c===1?st.bi:1-st.bi;
+const myColor=()=>me===st.bi?1:2;
+const live=()=>conn&&conn.open;
+const myTurn=()=>live()&&!st.over&&turnColor()===myColor();
+const nm=p=>st.names[p]||(p?'게스트':'방장');
+const say=t=>$('msg').textContent=t||'';
+function send(o){if(live())conn.send(o)}
+const push=()=>send({t:'state',st});
+
+{
+  let h=`<rect x="2" y="2" width="${S-4}" height="${S-4}" rx="14" fill="url(#gwood)"/>`;
+  for(let k=0;k<7;k++){const y=40+k*85+(k%2)*20;h+=`<path d="M10 ${y} C ${S*.3} ${y-18}, ${S*.6} ${y+22}, ${S-10} ${y-6}" stroke="#a9702f" stroke-opacity=".18" stroke-width="${3+k%3*2}" fill="none"/>`}
+  for(let k=0;k<N;k++){const w=k%14?1.2:2.2;h+=`<line x1="${P(0)}" y1="${P(k)}" x2="${P(N-1)}" y2="${P(k)}" stroke="#3b2510" stroke-width="${w}"/><line x1="${P(k)}" y1="${P(0)}" x2="${P(k)}" y2="${P(N-1)}" stroke="#3b2510" stroke-width="${w}"/>`}
+  for(const[x,y]of[[3,3],[3,11],[7,7],[11,3],[11,11]])h+=`<circle cx="${P(x)}" cy="${P(y)}" r="4.5" fill="#3b2510"/>`;
+  svg.setAttribute('viewBox',`0 0 ${S} ${S}`);$('grid').innerHTML=h;
+}
+
+function winLine(i,c){
+  const x=i%N,y=i/N|0;
+  for(const[dx,dy]of[[1,0],[0,1],[1,1],[1,-1]]){
+    const L=[i];
+    for(const s of[1,-1]){let a=x+dx*s,b=y+dy*s;while(a>=0&&a<N&&b>=0&&b<N&&st.b[b*N+a]===c){L.push(b*N+a);a+=dx*s;b+=dy*s}}
+    if(L.length>=5)return L;
+  }
+  return null;
+}
+
+function render(){
+  const last=st.mv[st.mv.length-1],win=new Set(st.over&&st.over.line||[]);
+  let h='';
+  for(const i of st.mv){
+    const v=st.b[i],cx=P(i%N),cy=P(i/N|0);
+    h+=`<circle cx="${cx+1.5}" cy="${cy+3}" r="${R}" fill="#000" opacity=".3"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${v===1?'gb':'gw'})"${win.has(i)?' stroke="#ff5a3c" stroke-width="3.5"':''}/>`;
+    if(i===last&&!st.over)h+=`<circle cx="${cx}" cy="${cy}" r="5" fill="#ff5a3c"/>`;
+  }
+  if(st.over&&st.over.line){
+    const L=st.over.line.slice().sort((a,b)=>(a%N)-(b%N)||(a/N|0)-(b/N|0)),a=L[0],b=L[L.length-1];
+    h+=`<line x1="${P(a%N)}" y1="${P(a/N|0)}" x2="${P(b%N)}" y2="${P(b/N|0)}" stroke="#ff5a3c" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+  }
+  $('stones').innerHTML=h;
+  svg.classList.toggle('go',myTurn());
+
+  const c=turnColor(),T=$('turn');
+  T.classList.remove('mine');
+  if(!live()){$('ttxt').textContent=conn===null&&peer?'상대 기다리는 중':'연결 전';$('tdot').className='dot d0'}
+  else if(st.over){$('ttxt').textContent=st.over.c?(who(st.over.c)===me?'내가 이겼어요!':`${nm(who(st.over.c))} 승리`):'무승부';$('tdot').className='dot d'+(st.over.c||1)}
+  else if(myTurn()){$('ttxt').textContent=`내 차례 · ${c===1?'흑':'백'}`;$('tdot').className='dot d'+c;T.classList.add('mine')}
+  else{$('ttxt').textContent=`${nm(who(c))} 차례`;$('tdot').className='dot d'+c}
+
+  for(const p of[0,1]){
+    const col=p===st.bi?1:2;
+    $('s'+p).className='dot d'+col;
+    $('n'+p).textContent=nm(p)+(p===me?' (나)':'');
+    $('k'+p).textContent=col===1?'흑 · 먼저 둠':'백';
+    $('w'+p).innerHTML=`${st.wins[p]}<span>승</span>`;
+    $('c'+p).classList.toggle('now',live()&&!st.over&&who(c)===p);
+  }
+  $('ban').classList.toggle('on',!!st.over&&live());
+  if(st.over)$('btxt').textContent=$('ttxt').textContent;
+  $('undo').disabled=!live()||!st.mv.length||st.b[last]!==myColor();
+}
+
+function place(i){
+  if(!myTurn()||st.b[i])return;
+  const c=turnColor();st.b[i]=c;st.mv.push(i);
+  const L=winLine(i,c);
+  if(L){st.over={c,line:L};st.wins[who(c)]++}
+  else if(st.mv.length===N*N)st.over={c:0};
+  $('ghost').setAttribute('opacity',0);
+  push();render();
+}
+function undoOne(){
+  if(!st.mv.length)return;
+  if(st.over&&st.over.c)st.wins[who(st.over.c)]--;
+  st.over=null;st.b[st.mv.pop()]=0;push();render();
+}
+function newGame(){if(!st.over)return;const p=st;st=fresh(p);st.bi=1-p.bi;push();render()}
+
+function onMsg(d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='state'&&d.st&&Array.isArray(d.st.b)&&d.st.b.length===N*N){st=d.st;$('ask').classList.remove('on');render()}
+  else if(d.t==='hello'&&me===0){st.names[1]=String(d.name||'').slice(0,12);st.names[0]=myName();push();render()}
+  else if(d.t==='name'){st.names[1-me]=String(d.name||'').slice(0,12);render()}
+  else if(d.t==='undoReq')$('ask').classList.add('on');
+  else if(d.t==='undoNo')say('상대가 무르기를 거절했어요.');
+  else if(d.t==='full'){say('그 방은 이미 두 명이 있어요.')}
+}
+
+function wire(c){
+  c.on('open',()=>{
+    conn=c;say('');
+    $('lobby').hidden=true;$('wait').hidden=true;$('players').hidden=false;
+    if(me===1)send({t:'hello',name:myName()});else{st.names[0]=myName();push()}
+    render();
+  });
+  c.on('data',onMsg);
+  c.on('close',()=>{if(conn!==c)return;conn=null;$('ask').classList.remove('on');say(me===0?'상대 연결이 끊겼어요. 같은 코드로 다시 들어오면 이어서 둘 수 있어요.':'방장과 연결이 끊겼어요. 같은 코드로 다시 들어가 보세요.');if(me===1){$('lobby').hidden=false;$('players').hidden=true}render()});
+}
+
+const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const mkCode=()=>Array.from({length:5},()=>CH[Math.random()*CH.length|0]).join('');
+function myName(){return $('myName').value.trim().slice(0,12)}
+
+function hostRoom(){
+  if(typeof Peer!=='function'){say('연결 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}
+  const code=mkCode();me=0;say('방을 만드는 중…');
+  peer=new Peer(PRE+code);
+  peer.on('open',()=>{say('');$('codeBox').textContent=code;$('lobby').hidden=true;$('wait').hidden=false;render()});
+  peer.on('connection',c=>{
+    if(live()){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),800)});return}
+    wire(c);
+  });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){peer.destroy();hostRoom();return}
+    say('연결 서버 오류: '+(e.type||'알 수 없음')+'. 잠시 후 다시 해 보세요.');
+  });
+}
+function joinRoom(){
+  if(typeof Peer!=='function'){say('연결 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}
+  const code=$('codeIn').value.trim().toUpperCase();
+  if(code.length!==5){say('코드 5자리를 입력해 주세요.');return}
+  me=1;say('들어가는 중…');
+  if(peer)peer.destroy();
+  peer=new Peer();
+  peer.on('open',()=>{const c=peer.connect(PRE+code,{reliable:true});wire(c)});
+  peer.on('error',e=>say(e.type==='peer-unavailable'?'그 코드의 방을 찾을 수 없어요. 코드를 다시 확인해 주세요.':'연결 오류: '+(e.type||'알 수 없음')));
+}
+
+function cellAt(e){
+  const r=svg.getBoundingClientRect(),k=S/r.width;
+  const x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
+  const cx=Math.round((x-M)/C),cy=Math.round((y-M)/C);
+  if(cx<0||cy<0||cx>=N||cy>=N||Math.hypot(x-P(cx),y-P(cy))>C*.48)return-1;
+  return cy*N+cx;
+}
+
+try{$('myName').value=localStorage.getItem('omok-name')||''}catch(e){}
+$('myName').addEventListener('input',()=>{try{localStorage.setItem('omok-name',myName())}catch(e){}});
+$('host').onclick=hostRoom;
+$('join').onclick=joinRoom;
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
+$('copy').onclick=()=>{const t=$('codeBox').textContent;navigator.clipboard.writeText(t).then(()=>say('코드를 복사했어요.'),()=>say('복사가 안 돼요. 코드를 직접 알려주세요.'))};
+svg.addEventListener('click',e=>{const i=cellAt(e);if(i>=0)place(i)});
+svg.addEventListener('pointermove',e=>{
+  const g=$('ghost'),i=e.pointerType==='mouse'&&myTurn()?cellAt(e):-1;
+  if(i<0||st.b[i]){g.setAttribute('opacity',0);return}
+  g.setAttribute('cx',P(i%N));g.setAttribute('cy',P(i/N|0));g.setAttribute('fill',`url(#${myColor()===1?'gb':'gw'})`);g.setAttribute('opacity',.45);
+});
+svg.addEventListener('pointerleave',()=>$('ghost').setAttribute('opacity',0));
+$('next').onclick=newGame;
+$('undo').onclick=()=>{send({t:'undoReq'});say('무르기를 요청했어요.')};
+$('yes').onclick=()=>{$('ask').classList.remove('on');undoOne()};
+$('no').onclick=()=>{$('ask').classList.remove('on');send({t:'undoNo'})};
+render();
+}
+</script>
+</body>
+</html>
